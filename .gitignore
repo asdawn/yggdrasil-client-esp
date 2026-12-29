@@ -1,0 +1,12 @@
+.pio/
+.cache/
+src/local.h
+
+__pycache__/
+sim/xiaomiao-screenshots.zip
+__pycache__/
+*.pyc
+*.log
+/builds/
+savedb/
+*.exe
