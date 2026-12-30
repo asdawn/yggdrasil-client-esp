@@ -111,16 +111,16 @@ void Game::create() {
     }
     snprintf(name, sizeof name, "行者%.6s", op);
     creatingLegend = screen == LegendName;
-    int job = cursor + 1;
+    const Starter &card = starters[creatingLegend ? 0 : cursor];
     Packet p;
     p.text(1, op);
     p.wide(2, 0);
     p.text(4, creatingLegend ? alias : name);
     p.small(5, creatingLegend ? 2 : 1);
     p.small(6, creatingLegend ? legends[legend].look : 0);
-    p.value(7, creatingLegend ? 0 : job == 3 ? 3 : 1);
-    p.small(8, creatingLegend ? 0 : job == 3 ? 2 : 1);
-    p.value(9, creatingLegend ? 0 : job);
+    p.value(7, creatingLegend ? 0 : card.body);
+    p.small(8, creatingLegend ? 0 : card.sex);
+    p.value(9, creatingLegend ? 0 : card.job);
     screen = Loading;
     send(0x5003, p);
 }
@@ -407,6 +407,7 @@ void Game::dispatch(int id, const Fields &f) {
             h.job = f.num(14);
             h.noa = f.num(23);
             h.look = f.num(11);
+            h.body = f.num(12);
             h.lv = f.num(15);
             if (!h.id || !f.text(9, h.name)) {
                 fail("名册错误");

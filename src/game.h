@@ -42,10 +42,21 @@ struct Position {
         return a > b ? a : b;
     }
 };
+// The swordswoman shares the knight's wire job, but has a separate card.
+struct Starter {
+    uint8_t job, body, sex;
+    const char *name;
+};
+inline constexpr Starter starters[] = {
+    {1, 1, 1, "骑士"}, {2, 1, 1, "法师"}, {3, 3, 2, "弓手"},
+    {4, 2, 2, "神官"}, {5, 1, 1, "刺客"}, {1, 2, 2, "剑士"},
+};
+constexpr int starterCount = sizeof(starters) / sizeof(starters[0]);
 struct Hero {
     uint64_t id = 0;
     char name[65]{};
-    int job = 0, lv = 0, look = 0, noa = 0;
+    int job = 0, lv = 0, look = 0, noa = 0, body = 0;
+    int card() const { return job == 1 && body == 2 ? 6 : job; }
 };
 constexpr int MazeRegion = 99, FieldChart = 2000051, GoldCoin = 2000052;
 int chartRegion(const char *key);

@@ -135,7 +135,8 @@ struct Canvas {
         }
     }
     void figure(int cx, int cy, int job, int scale = 1) {
-        Color coat = job == 1 ? fire : job == 2 ? rgb(0xb698ff) : job == 3 ? leaf : gold;
+        Color coat = job == 1 ? fire : job == 2 ? rgb(0xb698ff) : job == 3 ? leaf :
+                     job == 4 ? ice : job == 5 ? rgb(0xeb657f) : job == 6 ? rgb(0x7cd0f5) : gold;
         auto r = [&](int x, int y, int w, int h, Color c) {
             rect(cx + x * scale, cy + y * scale, w * scale, h * scale, c);
         };
@@ -156,6 +157,18 @@ struct Canvas {
             r(4, -2, 1, 7, gold);
             r(3, -4, 3, 3, ice);
             r(4, -4, 1, 1, white);
+        } else if (job == 4) {
+            r(-3, -6, 6, 2, white);
+            r(-1, -7, 2, 3, gold);
+            r(4, -5, 1, 9, gold);
+            r(3, -4, 3, 1, white);
+        } else if (job == 5) {
+            r(-3, -5, 6, 2, coat);
+            r(-3, -1, 6, 2, navy);
+            r(-5, -2, 1, 5, ice);
+            r(4, -2, 1, 5, ice);
+            r(-6, 2, 3, 1, gold);
+            r(3, 2, 3, 1, gold);
         } else if (job == 3) {
             r(-3, -5, 6, 2, coat);
             r(-3, -6, 4, 1, coat);
@@ -336,14 +349,17 @@ void Game::render(uint16_t *pixels, const char *deviceHint) const {
         return;
     }
     if (screen == Create || screen == Take) {
-        c.center(9, screen == Create ? "选择职业" : "角色正在游戏中", gold);
+        const int firstCard = cursor / 3 * 3;
+        c.center(9, screen == Take ? "角色正在游戏中" :
+                    firstCard == 0 ? "选择职业 1/2" : "选择职业 2/2", gold);
         for (int i = 0; i < 3 && screen == Create; i++) {
             int x = i * 51 + 5;
-            bool on = i == cursor;
+            const int index = firstCard + i;
+            bool on = index == cursor;
             c.rect(x, 31, 48, 66, on ? gold : blue);
             c.rect(x + 1, 32, 46, 49, navy);
-            c.figure(x + 23, 58, i + 1, 3);
-            c.text(x + 12, 83, jobName(i + 1), on ? ink : white);
+            c.figure(x + 23, 58, index + 1, 3);
+            c.text(x + 12, 83, jobName(index + 1), on ? ink : white);
         }
         if (screen == Take) {
             c.center(49, hero.name);
@@ -430,7 +446,7 @@ void Game::render(uint16_t *pixels, const char *deviceHint) const {
             c.rect(x - 3, y - 5, 6, 6, drops[i].coin ? gold : ice);
             c.rect(x - 2, y - 4, 2, 3, white);
         }
-        c.figure(80, 64, hero.job);
+        c.figure(80, 64, hero.card());
         c.rect(77, 53, 6, 1, ink);
         c.rect(78, 54, 4, 1, ink);
         c.rect(79, 55, 2, 1, ink);
@@ -499,7 +515,7 @@ void Game::render(uint16_t *pixels, const char *deviceHint) const {
     int n = screen == Roster ? std::min(8, heroes + 1) : screen == Bag ? world.count : MenuCount;
     int first = std::clamp(cursor - 2, 0, std::max(0, n - 5));
     if (screen == Menu) {
-        snprintf(buf, sizeof buf, "%s L%d   晶币 %llu", world.noa == 2 ? "无职" : hero.look >= 38 ? "神灵" : jobName(hero.job), world.lv,
+        snprintf(buf, sizeof buf, "%s L%d   晶币 %llu", world.noa == 2 ? "无职" : hero.look >= 38 ? "神灵" : jobName(hero.card()), world.lv,
                  (unsigned long long)world.coins);
         c.center(1, buf, gold);
         snprintf(buf, sizeof buf, "HP %d/%d  MP %d/%d", world.hp, world.maxHp, world.mp,
@@ -525,7 +541,7 @@ void Game::render(uint16_t *pixels, const char *deviceHint) const {
                 c.text(20, y + 1, "+ 新角色", fg);
             else {
                 c.text(20, y + 1, roster[i].name, fg, 1, 94);
-                snprintf(buf, sizeof buf, "%s L%d", roster[i].noa == 2 ? "无职" : roster[i].look >= 38 ? "神灵" : jobName(roster[i].job), roster[i].lv);
+                snprintf(buf, sizeof buf, "%s L%d", roster[i].noa == 2 ? "无职" : roster[i].look >= 38 ? "神灵" : jobName(roster[i].card()), roster[i].lv);
                 c.text(95, y + 1, buf, fg);
             }
         } else {

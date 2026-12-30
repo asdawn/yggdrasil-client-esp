@@ -31,7 +31,7 @@ void Game::sendChat() {
 }
 
 const char *jobName(int id) {
-    return id == 1 ? "战士" : id == 2 ? "法师" : id == 3 ? "弓手" : "英灵";
+    return id >= 1 && id <= starterCount ? starters[id - 1].name : "英灵";
 }
 
 const Game::Legend Game::legends[] = {
@@ -188,7 +188,8 @@ void Game::pursue() {
     if (!m)
         return;
     int dx = m->pos.x - world.pos.x, dy = m->pos.y - world.pos.y;
-    int reach = hero.job == 3 ? 6 : hero.job == 2 ? (skill ? 6 : 5) : 1;
+    int reach = hero.job == 3 || (hero.job == 2 && skill) ? 6 :
+                hero.job == 2 || hero.job == 4 ? 5 : 1;
     int x = world.pos.x % 192;
     bool safe = world.mazeFloor ? world.pos.distance({6, 6}) <= 2 :
                 abs(world.pos.y - 32) <= 5 && (abs(x - 8) <= 5 || abs(x - 183) <= 5);
@@ -511,7 +512,7 @@ void Game::tick(uint32_t ms, uint8_t keys) {
     case Create:
         if (secretKey(edge))
             break;
-        spin(3);
+        spin(starterCount);
         if (tapB) {
             secretStep = 0;
             screen = Roster;

@@ -45,6 +45,10 @@ def build(work, cleanup):
         "-o",
         lib,
     ]
+    if Path(command[0]).stem.lower() == "zig":
+        command.insert(1, "c++")
+        if os.name == "nt":
+            command.extend(["-target", "x86_64-windows-gnu", "-Wl,--export-all-symbols"])
     if not shutil.which(command[0]):
         raise SystemExit("找不到 C++17 编译器。请安装 g++ 或设置 CXX。")
     subprocess.run(command, check=True)
@@ -353,13 +357,17 @@ def verify(d, shots, cleanup):
     check("回城", lambda: d.region == "royalia")
     menu(8)
     check("城内下线", lambda: d.screen == ROSTER)
-    for job, city in ((2, "arcana"), (3, "sylvan")):
+    for card, (job, city) in enumerate(((2, "arcana"), (3, "sylvan"), (4, "royalia"),
+                                       (5, "sylvan"), (1, "royalia")), start=2):
         tap(*([DOWN] * d.state.heroes), A)
         assert d.screen == CREATE
-        tap(*([RIGHT] * (job - 1)), A)
+        tap(*([RIGHT] * (card - 1)))
+        if card == 4:
+            shot("create-2")
+        tap(A)
         check("新职业出生", lambda: d.screen == FIELD and d.region == city and d.state.job == job)
         menu(8)
-        check("多页名册", lambda: d.screen == ROSTER and d.state.heroes == job)
+        check("多页名册", lambda: d.screen == ROSTER and d.state.heroes == card)
     shot("roster")
     tap(B)
 
@@ -374,8 +382,8 @@ def verify_restart(d):
             raise RuntimeError("重启后登录失败 " + d.api.xm_notice().decode())
         time.sleep(0.016)
         d.step()
-    assert d.state.heroes == 3
-    print("重启存档后登录并读取三名角色通过")
+    assert d.state.heroes == 6
+    print("重启存档后登录并读取六名角色通过")
 
 
 def main():
